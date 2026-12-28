@@ -1,0 +1,84 @@
+name: CI/CD
+
+# Runs for every commit that is pushed.
+# A job only starts when the one before it passed: test -> build -> deploy
+on: push
+
+# The jobs may only read the code. "build" also gets the right to push an image.
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/maximus16042002-cmyk/wisecow
+
+jobs:
+  test:
+    name: Test the scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install pytest
+      - run: python -m pytest problem2
+
+  build:
+    name: Build and push the image
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build the image
+        run: docker build -t "$IMAGE:$GITHUB_SHA" .
+
+      - name: Try the image before it is pushed
+        run: |
+          docker run -d -p 4499:4499 "$IMAGE:$GITHUB_SHA"
+          python3 problem2/health_checker.py http://127.0.0.1:4499 --retries 5
+
+      - name: Log in to GitHub's container registry
+        env:
+          TOKEN: ${{ github.token }}
+        run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+
+      - name: Push the image, tagged with the commit
+        run: docker push "$IMAGE:$GITHUB_SHA"
+
+      - name: Move the "latest" tag (main branch only)
+        if: github.ref == 'refs/heads/main'
+        run: |
+          docker tag "$IMAGE:$GITHUB_SHA" "$IMAGE:latest"
+          docker push "$IMAGE:latest"
+
+  deploy:
+    name: Deploy to Kubernetes and test over HTTPS
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      KUBECONFIG: kubeconfig.yaml
+    steps:
+      - uses: actions/checkout@v7
+
+      # There is no permanent server. The cluster lives as long as this job.
+      - name: Start a Kubernetes cluster
+        run: scripts/start-cluster.sh
+
+      - name: Deploy the image that was just pushed
+        run: scripts/deploy.sh "$IMAGE:$GITHUB_SHA"
+
+      - name: Check the app over HTTPS
+        run: |
+          python3 problem2/health_checker.py https://wisecow.localhost:8443 \
+            --ca-file wisecow.crt --count 5 --interval 1
+          curl --silent --cacert wisecow.crt https://wisecow.localhost:8443 | grep "(oo)"
+
+      - name: Show what is running (also after a failure)
+        if: always()
+        run: |
+          kubectl -n wisecow get pods,service,ingress -o wide
+          kubectl -n wisecow get events
