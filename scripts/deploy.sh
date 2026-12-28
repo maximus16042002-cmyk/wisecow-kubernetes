@@ -25,8 +25,7 @@ kubectl apply -f k8s/service.yaml -f k8s/retry.yaml -f k8s/ingress.yaml \
   -f k8s/network-policy.yaml
 
 # Use the given image instead of the one written in deployment.yaml
-kubectl set image --local -f k8s/deployment.yaml wisecow="$IMAGE" -o yaml \
-  | kubectl apply -f -
+sed "s|image: .*|image: $IMAGE|" k8s/deployment.yaml | kubectl apply -f -
 
 kubectl -n wisecow rollout status deployment/wisecow --timeout=180s
 
