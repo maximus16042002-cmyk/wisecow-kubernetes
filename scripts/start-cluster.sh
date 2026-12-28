@@ -14,8 +14,8 @@ docker run -d --name "$NAME" --privileged \
   -p 127.0.0.1:6443:6443 -p 127.0.0.1:8443:443 -p 127.0.0.1:8088:80 \
   "$K3S_IMAGE" server --disable metrics-server
 
-echo "Waiting for Kubernetes and Traefik (one or two minutes)..."
-for _ in $(seq 90); do
+echo "Waiting for Kubernetes and Traefik (one or two minutes, longer if the internet is slow)..."
+for _ in $(seq 300); do
   docker exec "$NAME" kubectl -n kube-system get deployment traefik >/dev/null 2>&1 && break
   sleep 2
 done
@@ -23,7 +23,7 @@ done
 # The login file for kubectl. It is in .gitignore.
 docker exec "$NAME" cat /etc/rancher/k3s/k3s.yaml > kubeconfig.yaml
 export KUBECONFIG=kubeconfig.yaml
-kubectl -n kube-system rollout status deployment/traefik --timeout=180s
+kubectl -n kube-system rollout status deployment/traefik --timeout=600s
 kubectl get nodes
 
 echo "Ready. Next: export KUBECONFIG=kubeconfig.yaml"
