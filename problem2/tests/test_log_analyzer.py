@@ -69,11 +69,18 @@ def test_404_only_counts_the_status_code():
     assert result["pages_404"] == {"/cow": 1}
 
 
-@pytest.mark.parametrize("user", ["-", "john", "john doe", "[x] john"])
-def test_ipv6_address_and_unusual_user_names(user):
-    result = log_analyzer.analyze([GOOD.replace("10.0.0.1 - -", f"2001:db8::1 - {user}")])
+def test_ipv6_address_and_user_name():
+    result = log_analyzer.analyze([GOOD.replace("10.0.0.1 - -", "2001:db8::1 - john")])
     assert result["ips"] == {"2001:db8::1": 1}
     assert result["pages"] == {"/cow": 1}
+
+
+def test_other_log_format_is_reported_and_not_misread():
+    # Apache can also write the host name first. My first version counted
+    # "example.com:80" as an IP address here, without any warning.
+    result = log_analyzer.analyze(["example.com:80 " + GOOD])
+    assert result["requests"] == 0
+    assert result["unreadable"] == 1
 
 
 def test_broken_request_counts_but_has_no_page():

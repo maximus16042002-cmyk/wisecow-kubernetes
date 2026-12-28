@@ -18,7 +18,7 @@ from collections import Counter
 # Apache and Nginx write the same start of a line by default:
 # 10.0.0.1 - - [28/Dec/2026:09:00:00 +0000] "GET /page HTTP/1.1" 200 512 ...
 LINE = re.compile(
-    r'(?P<ip>\S+) \S+ .*?\[\d+/\w+/\d+:[^\[\]]+\] '  # IP address, user, [date:time]
+    r'(?P<ip>\S+) \S+ \S+ \[[^\]]+\] '  # IP address, two names, [date and time]
     r'"(?P<request>(?:[^"\\]|\\.)*)" '  # "request", it may contain \" inside
     r'(?P<status>\d{3}) '  # status code
 )
