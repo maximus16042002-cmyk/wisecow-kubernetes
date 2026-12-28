@@ -1,0 +1,22 @@
+# A firewall rule for the Wisecow pods. In: only Traefik. Out: nothing.
+# Without it, any pod in the cluster could block Wisecow with one silent connection.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: only-traefik
+  namespace: wisecow
+spec:
+  podSelector:
+    matchLabels:
+      app: wisecow
+  policyTypes: ["Ingress", "Egress"]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 4499

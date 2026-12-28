@@ -1,0 +1,14 @@
+# One fixed address inside the cluster for all Wisecow pods.
+apiVersion: v1
+kind: Service
+metadata:
+  name: wisecow
+  namespace: wisecow
+spec:
+  type: ClusterIP
+  selector:
+    app: wisecow
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

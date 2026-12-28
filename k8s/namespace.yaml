@@ -1,0 +1,9 @@
+# A separate area in the cluster for Wisecow.
+# The label is a built-in Kubernetes rule: pods that run as root
+# or ask for extra rights are refused in this namespace.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: wisecow
+  labels:
+    pod-security.kubernetes.io/enforce: restricted

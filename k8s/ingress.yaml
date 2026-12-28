@@ -1,0 +1,29 @@
+# The door from outside. Traefik (it comes with k3s) answers on HTTPS with the
+# certificate from the secret and passes the request on to the service.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: wisecow
+  namespace: wisecow
+  annotations:
+    # HTTPS only: nothing is served on the plain HTTP port
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    # Use the setting from retry.yaml (written as namespace-name)
+    traefik.ingress.kubernetes.io/router.middlewares: wisecow-retry@kubernetescrd
+spec:
+  ingressClassName: traefik
+  tls:
+    - hosts:
+        - wisecow.localhost
+      secretName: wisecow-tls # made by scripts/deploy.sh, never in Git
+  rules:
+    - host: wisecow.localhost
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: wisecow
+                port:
+                  name: http
