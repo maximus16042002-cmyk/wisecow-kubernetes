@@ -73,9 +73,9 @@ jobs:
 
       - name: Check the app over HTTPS
         run: |
-          python3 problem2/health_checker.py https://wisecow.localhost:8443 \
+          python3 problem2/health_checker.py https://localhost:8443 \
             --ca-file wisecow.crt --count 5 --interval 1
-          curl --silent --cacert wisecow.crt https://wisecow.localhost:8443 | grep "(oo)"
+          curl --silent --cacert wisecow.crt https://localhost:8443 | grep "(oo)"
 
       - name: Show what is running (also after a failure)
         if: always()

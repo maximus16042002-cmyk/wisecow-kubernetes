@@ -8,7 +8,7 @@ DOWN  anything else: an error code (4xx or 5xx), a redirect that leads nowhere,
 Examples:
   python health_checker.py https://github.com
   python health_checker.py https://github.com --count 10 --interval 30
-  python health_checker.py https://wisecow.localhost:8443 --ca-file wisecow.crt
+  python health_checker.py https://localhost:8443 --ca-file wisecow.crt
 
 Exit code: 0 = up in every check, 1 = down at least once, 2 = wrong usage
 """

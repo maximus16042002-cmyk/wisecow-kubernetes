@@ -14,10 +14,10 @@ spec:
   ingressClassName: traefik
   tls:
     - hosts:
-        - wisecow.localhost
+        - localhost
       secretName: wisecow-tls # made by scripts/deploy.sh, never in Git
   rules:
-    - host: wisecow.localhost
+    - host: localhost
       http:
         paths:
           - path: /

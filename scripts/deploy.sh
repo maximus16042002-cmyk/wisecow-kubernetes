@@ -6,7 +6,7 @@ cd "$(dirname "$0")/.."
 export MSYS_NO_PATHCONV=1 # Git Bash on Windows: do not change /paths
 
 IMAGE="${1:?Usage: scripts/deploy.sh IMAGE}"
-HOST=wisecow.localhost
+HOST=localhost
 
 kubectl apply -f k8s/namespace.yaml
 
