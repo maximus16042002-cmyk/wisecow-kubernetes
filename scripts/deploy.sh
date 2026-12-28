@@ -16,7 +16,7 @@ if ! kubectl -n wisecow get secret wisecow-tls >/dev/null 2>&1; then
   trap 'rm -f wisecow.key' EXIT
   openssl req -x509 -newkey rsa:2048 -nodes -days 90 \
     -subj "/CN=$HOST" -addext "subjectAltName=DNS:$HOST" \
-    -keyout wisecow.key -out wisecow.crt 2>/dev/null
+    -keyout wisecow.key -out wisecow.crt
   kubectl -n wisecow create secret tls wisecow-tls \
     --cert=wisecow.crt --key=wisecow.key
 fi
@@ -32,5 +32,5 @@ kubectl -n wisecow rollout status deployment/wisecow --timeout=180s
 
 # Save the public certificate, so that a client can check the HTTPS connection
 kubectl -n wisecow get secret wisecow-tls -o jsonpath='{.data.tls\.crt}' \
-  | base64 -d > wisecow.crt
+  | base64 --decode > wisecow.crt
 echo "Deployed $IMAGE"

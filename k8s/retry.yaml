@@ -1,6 +1,6 @@
 # Wisecow can only talk to one client at a time, so requests that arrive at the
 # same moment break (502). Traefik tries those again for the user.
-# My test with 20 requests at once: 31 of 100 worked without this, 100 of 100 with it.
+# My test with 20 requests at once: 39 of 100 worked without this, 100 of 100 with it.
 apiVersion: traefik.io/v1alpha1
 kind: Middleware
 metadata:
