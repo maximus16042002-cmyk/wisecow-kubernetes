@@ -159,6 +159,7 @@ The sample logs come from a real Nginx and a real Apache server. I sent both the
 - The certificate is self-signed, so browsers do not trust it by default.
 - Wisecow is fine for a demo, but not for real traffic.
 - The health checker only looks at the status code. A page that says "error" with status 200 counts as up.
+- The time limit of the health checker is for every single wait, not for the whole answer. A server that sends a few bytes every second can take longer.
 - The log analyzer only knows the default log format. Lines in another format are counted as unreadable.
 
 ## How I worked

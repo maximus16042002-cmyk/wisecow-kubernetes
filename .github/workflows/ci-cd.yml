@@ -71,8 +71,12 @@ jobs:
       - name: Deploy the image that was just pushed
         run: scripts/deploy.sh "$IMAGE:$GITHUB_SHA"
 
+      # Traefik needs a moment to load the new certificate, so the first check
+      # may try again. After that, five checks in a row must work.
       - name: Check the app over HTTPS
         run: |
+          python3 problem2/health_checker.py https://localhost:8443 \
+            --ca-file wisecow.crt --retries 10
           python3 problem2/health_checker.py https://localhost:8443 \
             --ca-file wisecow.crt --count 5 --interval 1
           curl --silent --cacert wisecow.crt https://localhost:8443 | grep "(oo)"
