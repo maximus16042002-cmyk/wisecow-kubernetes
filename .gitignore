@@ -1,0 +1,10 @@
+# Never commit these: certificates, private keys and cluster logins
+*.key
+*.crt
+*.pem
+kubeconfig*
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
