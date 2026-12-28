@@ -28,6 +28,9 @@ spec:
         - name: wisecow
           # scripts/deploy.sh replaces this with the image of the exact commit
           image: ghcr.io/maximus16042002-cmyk/wisecow:latest
+          # Do not download an image that is already in the cluster, for example an own build.
+          # Without this line, Kubernetes keeps the rule for "latest": always download.
+          imagePullPolicy: IfNotPresent
           ports:
             - name: http
               containerPort: 4499
