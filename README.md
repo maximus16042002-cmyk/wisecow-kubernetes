@@ -40,7 +40,7 @@ export KUBECONFIG=kubeconfig.yaml
 scripts/deploy.sh ghcr.io/maximus16042002-cmyk/wisecow:latest
 ```
 
-Now open <https://localhost:8443>. The browser shows a warning first, because the certificate is self-signed. curl can check the certificate without a warning:
+After a few seconds, open <https://localhost:8443>. The browser shows a warning first, because the certificate is self-signed. curl can check the certificate without a warning:
 
 ```bash
 curl --cacert wisecow.crt https://localhost:8443
