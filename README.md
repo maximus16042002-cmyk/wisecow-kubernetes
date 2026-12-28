@@ -16,7 +16,7 @@ My solution for the AccuKnox QA Trainee practical assessment.
                 ||     ||
 ```
 
-I did not change the app. I put it in a Docker image, run it on Kubernetes over HTTPS, and GitHub Actions tests, builds, pushes and deploys every commit. I also tested the app itself and wrote down the [bugs I found](#bugs-i-found-in-wisecow).
+I did not change the app. I put it in a Docker image, run it on Kubernetes over HTTPS, and GitHub Actions tests, builds, pushes and deploys every commit. I also tested the app itself and wrote down the [bugs I found](#bugs-i-found-in-wisecow). All 64 test cases, with steps and results, are in [this Google Sheet](https://docs.google.com/spreadsheets/d/1Q1SQDGikx9tXdKTPmKLq_1OpyTqQOPZiWMNKwGwd09g/edit?usp=sharing).
 
 ## What is where
 
