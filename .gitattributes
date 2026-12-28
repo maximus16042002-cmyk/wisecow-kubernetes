@@ -1,0 +1,5 @@
+# These files run inside Linux, so they must keep Linux line endings (LF),
+# even when the repository is cloned on Windows.
+* text=auto eol=lf
+*.xlsx binary
+*.png binary
